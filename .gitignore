@@ -1,0 +1,17 @@
+# Dependencies
+node_modules/
+
+# Runtime data (created locally by AdbOrbit)
+downloads/
+custom-packages.txt
+profiles.json
+loadtests.json
+
+# Local tooling / OS
+.freebuff/
+.env
+.env.*
+!.env.example
+*.log
+.DS_Store
+Thumbs.db
