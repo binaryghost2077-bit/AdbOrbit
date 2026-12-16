@@ -1,0 +1,337 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AdbOrbit – Mehrgeräte-ADB-Werkzeug</title>
+  <link rel="icon" type="image/svg+xml" href="/orbit-small.svg">
+  <link rel="apple-touch-icon" href="/icons/app-icon-180.png">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <div id="disclaimer" class="disclaimer-overlay" role="dialog" aria-modal="true" aria-labelledby="disclaimer-title" aria-describedby="disclaimer-text">
+    <div class="disclaimer-box">
+      <div class="disclaimer-head">
+        <img src="/orbit.svg" alt="" width="46" height="46">
+        <div>
+          <h2 id="disclaimer-title">Nutzung auf eigene Gefahr</h2>
+          <p class="disclaimer-sub">Haftungsausschluss für AdbOrbit</p>
+        </div>
+      </div>
+      <p id="disclaimer-text">AdbOrbit führt Befehle über ADB auf angeschlossenen Android-Geräten und Emulatoren aus. Dazu gehören zum Beispiel Neustarts, das Deinstallieren von Apps, Dateiänderungen und Eingriffe in Systemeinstellungen.</p>
+      <p><strong>Die Nutzung erfolgt auf eigene Gefahr.</strong> Der Entwickler haftet nicht für Schäden an Geräten, Datenverlust, Garantieverlust oder sonstige Schäden, die durch die Nutzung von AdbOrbit entstehen.</p>
+      <label class="disclaimer-check" for="disclaimer-check">
+        <input type="checkbox" id="disclaimer-check">
+        <span>Ich habe den Hinweis gelesen und akzeptiere, dass ich AdbOrbit auf eigene Gefahr nutze und der Entwickler für Schäden nicht haftet.</span>
+      </label>
+      <button id="btn-disclaimer-accept" type="button" class="primary" disabled>Akzeptieren und fortfahren</button>
+      <p class="disclaimer-foot">Ohne Zustimmung kannst du AdbOrbit nicht nutzen.</p>
+    </div>
+  </div>
+  <div class="topbar">
+    <header>
+      <div class="brand">
+        <img class="brand-logo" src="/orbit.svg" alt="" width="40" height="40">
+        <div>
+          <h1>AdbOrbit</h1>
+          <p class="sub">Mehrgeräte-ADB-Werkzeug</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <span id="global-selection" class="selection-chip">0 ausgewählt</span>
+        <span id="status" class="status"></span>
+        <button id="btn-refresh" type="button" class="primary">Aktualisieren</button>
+      </div>
+    </header>
+    <nav id="page-nav" class="page-nav" aria-label="Funktionen">
+      <a class="nav-link" href="#/devices" data-page-link="devices">Geräte</a>
+      <a class="nav-link" href="#/info" data-page-link="info">Info lesen</a>
+      <a class="nav-link" href="#/shell" data-page-link="shell">ADB-Shell</a>
+      <a class="nav-link" href="#/install" data-page-link="install">APK installieren</a>
+      <a class="nav-link" href="#/packages" data-page-link="packages">Pakete</a>
+      <a class="nav-link" href="#/profiles" data-page-link="profiles">Paketprofile</a>
+      <a class="nav-link" href="#/reboot" data-page-link="reboot">Neustart</a>
+      <a class="nav-link" href="#/screenshot" data-page-link="screenshot">Screenshot</a>
+      <a class="nav-link" href="#/push" data-page-link="push">Push</a>
+      <a class="nav-link" href="#/pull" data-page-link="pull">Pull</a>
+      <a class="nav-link" href="#/logcat" data-page-link="logcat">Logcat</a>
+      <a class="nav-link" href="#/scrcpy" data-page-link="scrcpy">Bildschirm spiegeln</a>
+      <a class="nav-link" href="#/wireless" data-page-link="wireless">Wireless-ADB</a>
+      <a class="nav-link" href="#/emulators" data-page-link="emulators">Emulatoren</a>
+      <a class="nav-link" href="#/mcp" data-page-link="mcp">MCP</a>
+      <a class="nav-link" href="#/export" data-page-link="export">Export</a>
+    </nav>
+  </div>
+
+  <main>
+    <section id="devices-section" class="panel page" data-page="devices">
+      <div class="panel-head">
+        <h2>Geräte</h2>
+        <label class="inline"><input type="checkbox" id="select-all"> Alle auswählen</label>
+        <span id="selected-count" class="muted">0 ausgewählt</span>
+      </div>
+      <p class="hint">Wähle hier ein Gerät oder alle Geräte aus. Die Auswahl gilt für alle Aktionen auf den anderen Seiten.</p>
+      <div id="devices" class="device-grid"></div>
+    </section>
+
+    <section class="panel action page" id="section-info" data-page="info">
+      <div class="panel-head">
+        <h2>Info lesen</h2>
+        <button id="btn-info" type="button" class="primary">Info lesen</button>
+      </div>
+      <p class="hint">Modell, Android, CSC, Build, Seriennummer, IMEI, FRP-Status und Sperrstatus. Nur lesen, keine Änderung.</p>
+      <div class="results" id="results-info"></div>
+    </section>
+
+    <section class="panel action page" id="section-shell" data-page="shell">
+      <div class="panel-head"><h2>ADB-Shell</h2></div>
+      <p class="hint">Führt einen Shell-Befehl auf allen gewählten Geräten gleichzeitig aus.</p>
+      <div class="form-row">
+        <input id="shell-cmd" type="text" placeholder="z. B. getprop ro.product.model" autocomplete="off" spellcheck="false">
+        <button id="btn-shell" type="button" class="primary">Ausführen</button>
+      </div>
+      <div id="shell-cmd-warning" class="shell-warning" hidden role="status" aria-live="polite"></div>
+      <div class="results" id="results-shell"></div>
+      <h3 id="shell-guide-title">Befehlsübersicht</h3>
+      <p class="hint">Kuratierte Auswahl wichtiger ADB-Shell-Befehle mit kurzen Beschreibungen und Beispielen. Suche nach Befehl, Kategorie oder Zweck. Mit „Einsetzen“ landet ein Beispiel im Feld oben und kann vor dem Ausführen noch angepasst werden. Die Liste hängt von Android-Version, Gerät und Rechten ab; mit <code>cmd -l</code>, <code>dumpsys -l</code> und <code>toybox</code> siehst du, was dein Gerät kann.</p>
+      <div class="form-row shell-guide-tools">
+        <input id="shell-guide-search" type="search" placeholder="Befehl, Kategorie oder Zweck suchen …" autocomplete="off" spellcheck="false" aria-label="Befehlsübersicht durchsuchen">
+        <select id="shell-guide-category" aria-label="Kategorie wählen"></select>
+        <button id="btn-shell-guide-reset" type="button">Zurücksetzen</button>
+      </div>
+      <p class="hint" id="shell-guide-count" aria-live="polite"></p>
+      <div id="shell-guide" class="shell-guide"></div>
+    </section>
+
+    <section class="panel action page" id="section-install" data-page="install">
+      <div class="panel-head"><h2>APK installieren</h2></div>
+      <div class="form-row">
+        <input id="apk-file" type="file" accept=".apk,application/vnd.android.package-archive">
+        <button id="btn-install" type="button" class="primary">Installieren</button>
+      </div>
+      <p class="hint">Installiert die APK mit „adb install -r“ auf allen gewählten Geräten.</p>
+      <div class="results" id="results-install"></div>
+    </section>
+
+    <section class="panel action page" id="section-packages" data-page="packages">
+      <div class="panel-head">
+        <h2>Pakete verwalten</h2>
+        <span id="package-checked" class="muted">0 angehakt</span>
+      </div>
+      <div class="form-row">
+        <input id="package-search" type="search" placeholder="Paket suchen …" autocomplete="off" spellcheck="false">
+        <button id="btn-packages" type="button" class="primary">Pakete laden</button>
+      </div>
+      <p class="hint" id="packages-note">Die Liste kommt aus der SamFwTool-Datei packages.txt oder aus deiner eigenen Liste. Aktionen gelten für alle gewählten Geräte.</p>
+      <p class="hint" id="packages-file-note"></p>
+      <h3>Eigene Paketliste</h3>
+      <div class="form-row">
+        <input id="packages-upload" type="file" accept=".txt,text/plain">
+        <button id="btn-upload-packages" type="button">Eigene Liste verwenden</button>
+        <button id="btn-reset-packages" type="button">Standardliste</button>
+      </div>
+      <p class="hint">Textdatei mit einem Paketnamen pro Zeile, mit oder ohne „package:“ davor. Die eigene Liste ersetzt packages.txt, bis du auf „Standardliste“ klickst.</p>
+      <div class="results" id="package-results"></div>
+      <div id="package-list" class="package-list"></div>
+    </section>
+
+    <section class="panel action page" id="section-profiles" data-page="profiles">
+      <div class="panel-head">
+        <h2>Paketprofile</h2>
+        <span id="profiles-count" class="muted"></span>
+      </div>
+      <div class="form-row">
+        <input id="profile-name" type="text" maxlength="60" placeholder="Profilname, z. B. Samsung Standard" autocomplete="off">
+        <button id="btn-save-profile" type="button" class="primary">Auswahl speichern</button>
+      </div>
+      <p class="hint">Hake Pakete auf der Seite „Pakete“ an und speichere sie als Profil. Ein Klick auf „Deaktivieren“ oder „Deinstallieren“ wendet ein Profil auf alle gewählten Geräte an.</p>
+      <div id="profile-list" class="profile-list"></div>
+      <div class="results" id="results-profiles"></div>
+    </section>
+
+    <section class="panel action page" id="section-reboot" data-page="reboot">
+      <div class="panel-head"><h2>Neustart</h2></div>
+      <p class="hint">Startet alle gewählten Geräte im gewünschten Modus neu.</p>
+      <div class="button-row">
+        <button type="button" data-reboot="system">Neustart</button>
+        <button type="button" data-reboot="recovery">Recovery</button>
+        <button type="button" data-reboot="download">Download-Modus</button>
+        <button type="button" data-reboot="bootloader">Bootloader</button>
+      </div>
+      <div class="results" id="results-reboot"></div>
+    </section>
+
+    <section class="panel action page" id="section-screenshot" data-page="screenshot">
+      <div class="panel-head">
+        <h2>Screenshot</h2>
+        <button id="btn-screenshot" type="button" class="primary">Screenshot</button>
+      </div>
+      <p class="hint">Nimmt auf jedem gewählten Gerät einen Screenshot auf und zeigt ihn hier an.</p>
+      <div class="results" id="results-screenshot"></div>
+    </section>
+
+    <section class="panel action page" id="section-push" data-page="push">
+      <div class="panel-head"><h2>Zum Gerät senden (Push)</h2></div>
+      <div class="form-row">
+        <input id="push-file" type="file">
+        <input id="push-remote" type="text" placeholder="/sdcard/Download/datei.txt" autocomplete="off" spellcheck="false">
+        <button id="btn-push" type="button" class="primary">Senden</button>
+      </div>
+      <p class="hint">Ohne Pfad wird die Datei nach /sdcard/Download/ gelegt.</p>
+      <div class="results" id="results-push"></div>
+    </section>
+
+    <section class="panel action page" id="section-pull" data-page="pull">
+      <div class="panel-head"><h2>Vom Gerät holen (Pull)</h2></div>
+      <div class="form-row">
+        <input id="pull-remote" type="text" placeholder="/sdcard/Download/datei.txt" autocomplete="off" spellcheck="false">
+        <button id="btn-pull" type="button" class="primary">Holen</button>
+      </div>
+      <p class="hint">Speichert die Datei unter downloads/&lt;Seriennummer&gt;/ im Projektordner.</p>
+      <div class="results" id="results-pull"></div>
+    </section>
+
+    <section class="panel action page" id="section-logcat" data-page="logcat">
+      <div class="panel-head"><h2>Logcat</h2></div>
+      <div class="form-row">
+        <input id="logcat-lines" type="number" value="200" min="1" max="5000" aria-label="Zeilen">
+        <button id="btn-logcat" type="button" class="primary">Logcat holen</button>
+      </div>
+      <p class="hint">Zeigt die letzten Zeilen des Logcat-Logs jedes gewählten Geräts.</p>
+      <div class="results" id="results-logcat"></div>
+    </section>
+
+    <section class="panel action page" id="section-scrcpy" data-page="scrcpy">
+      <div class="panel-head">
+        <h2>Bildschirm spiegeln (scrcpy)</h2>
+        <button id="btn-scrcpy-start" type="button" class="primary">Spiegeln starten</button>
+        <button id="btn-scrcpy-start-all" type="button">Alle spiegeln</button>
+        <button id="btn-scrcpy-stop" type="button">Spiegeln beenden</button>
+        <button id="btn-scrcpy-stop-all" type="button">Alle beenden</button>
+      </div>
+      <p class="hint" id="scrcpy-running-note">Gerade gespiegelt: keine Geräte.</p>
+      <p class="hint">„Spiegeln starten“ öffnet für jedes gewählte Gerät ein scrcpy-Fenster auf diesem Computer. „Alle spiegeln“ macht das für alle verbundenen Geräte, ohne Auswahl. „Spiegeln beenden“ schließt die Fenster der gewählten Geräte, „Alle beenden“ schließt alle Fenster, die AdbOrbit gestartet hat – auch für Geräte, die nicht ausgewählt sind. Du kannst die Fenster auch selbst schließen. scrcpy muss installiert sein (im PATH oder als SCRCPY_PATH gesetzt).</p>
+      <div class="results" id="results-scrcpy"></div>
+    </section>
+
+    <section class="panel action page" id="section-wireless" data-page="wireless">
+      <div class="panel-head"><h2>Wireless-ADB</h2></div>
+      <h3>TCP-Modus (für die gewählten Geräte)</h3>
+      <div class="form-row">
+        <input id="wireless-port" type="number" value="5555" min="1" max="65535" aria-label="Port">
+        <button id="btn-tcpip" type="button">TCP-Modus starten</button>
+      </div>
+      <h3>Verbinden und Trennen (per Adresse)</h3>
+      <div class="form-row">
+        <input id="wireless-address" type="text" placeholder="192.168.1.50:5555" autocomplete="off" spellcheck="false">
+        <button id="btn-connect" type="button">Verbinden</button>
+        <button id="btn-disconnect" type="button">Trennen</button>
+      </div>
+      <p class="hint">Die Adresse des Geräts findest du mit dem Shell-Befehl <code>ip route</code>.</p>
+      <h3>Per QR-Code koppeln und verbinden (Android 11+)</h3>
+      <div class="form-row">
+        <button id="btn-pair-qr" type="button" class="primary">QR-Code anzeigen</button>
+        <button id="btn-pair-cancel" type="button">Abbrechen</button>
+      </div>
+      <p class="hint">Am Handy: Einstellungen → Entwickleroptionen → Wireless-Debugging → „Mit QR-Code koppeln“. Scanne den QR-Code hier. AdbOrbit koppelt sich dann selbst und verbindet sich mit dem Handy.</p>
+      <div class="pair-box" id="pair-box" hidden>
+        <div id="pair-qr" class="pair-qr"></div>
+        <p id="pair-status" class="msg muted"></p>
+      </div>
+      <div class="results" id="results-wireless"></div>
+    </section>
+
+    <section class="panel action page" id="section-emulators" data-page="emulators">
+      <div class="panel-head">
+        <h2>Emulatoren</h2>
+        <span id="emu-status" class="muted"></span>
+        <button id="btn-emu-reload" type="button">Liste aktualisieren</button>
+      </div>
+      <p class="hint">Android-Emulatoren (AVDs) auf diesem Computer: erstellen, starten, stoppen und löschen. Ist die gewählte Android-Version noch nicht installiert, lädt AdbOrbit das Systemabbild vor dem Erstellen herunter (das dauert je nach Verbindung mehrere Minuten).</p>
+      <p class="hint" id="emu-tools-note" hidden></p>
+      <div class="form-row" id="emu-tools-row" hidden>
+        <button id="btn-emu-tools" type="button" class="primary">SDK-Werkzeuge laden</button>
+      </div>
+      <div id="emu-list" class="profile-list"></div>
+      <div class="results" id="results-emu"></div>
+      <h3>Neuen Emulator erstellen</h3>
+      <div class="form-row">
+        <input id="emu-name" type="text" maxlength="40" placeholder="Name, z. B. Test_Android_15" autocomplete="off" spellcheck="false">
+        <select id="emu-image" aria-label="Android-Version"></select>
+        <label for="emu-drive" class="muted">Laufwerk</label>
+        <select id="emu-drive" aria-label="Laufwerk"></select>
+        <button id="btn-emu-create" type="button" class="primary">Erstellen</button>
+      </div>
+      <div class="form-row">
+        <label for="emu-cores" class="muted">Kerne (Threads)</label>
+        <input id="emu-cores" type="number" min="1" max="16" step="1" value="4" aria-label="Kerne (Threads)">
+        <label for="emu-ram" class="muted">RAM (GB)</label>
+        <input id="emu-ram" type="number" min="1" max="64" step="1" value="4" aria-label="RAM in GB">
+        <label for="emu-storage" class="muted">Speicher (GB)</label>
+        <input id="emu-storage" type="number" min="6" max="256" step="1" value="6" aria-label="Speicher in GB">
+      </div>
+      <p class="hint">Kerne sind die Prozessor-Einheiten (Threads) für den Emulator. RAM und Speicher gelten pro Emulator. Der neue Emulator wird auf dem gewählten Laufwerk gespeichert (Ordner <code>Android/avd</code>). Ist C: zu voll, wähle ein anderes Laufwerk, z. B. D:. Eine nachträglich geänderte Speichergröße kann bei bestehenden Emulatoren ein Zurücksetzen der Daten nötig machen.</p>
+      <p class="hint" id="emu-image-note"></p>
+      <h3>Benchmark: Wie viele Emulatoren laufen gleichzeitig?</h3>
+      <p class="hint">Schätzt anhand von Prozessorkernen, Arbeitsspeicher und freiem Speicherplatz, wie viele Emulatoren mit den Werten unter „Neuen Emulator erstellen“ gleichzeitig sinnvoll laufen können. Zeigt außerdem, welche eingerichteten Emulatoren mit ihren eigenen Werten gemeinsam auf den PC passen.</p>
+      <div class="form-row">
+        <button id="btn-emu-benchmark" type="button">Benchmark berechnen</button>
+      </div>
+      <div id="emu-benchmark" class="benchmark-box" hidden></div>
+      <h3>Kurzer Lasttest</h3>
+      <p class="hint">Startet einen gestoppten Emulator, wartet auf den Boot, misst etwa 6 Sekunden lang CPU und RAM des PCs und stoppt den Emulator danach wieder. Andere laufende Emulatoren bleiben unverändert. Die Messwerte gelten für den ganzen PC: Der Lasttest vergleicht die Last vor dem Start mit der Last während des Tests.</p>
+      <div class="form-row loadtest-row">
+        <label for="emu-loadtest-target" class="muted">Emulator</label>
+        <select id="emu-loadtest-target" aria-label="Emulator für den Lasttest"></select>
+        <button id="btn-emu-loadtest" type="button">Lasttest starten</button>
+      </div>
+      <div id="emu-loadtest-result" class="benchmark-box" hidden></div>
+    </section>
+
+    <section class="panel page" id="section-mcp" data-page="mcp">
+      <div class="panel-head">
+        <img class="mcp-logo" src="/orbit.svg" alt="" width="28" height="28">
+        <h2>MCP-Verbindung</h2>
+        <span id="mcp-badge" class="badge off">MCP nicht aktiv</span>
+        <button id="btn-mcp-reload" type="button" class="primary">Aktualisieren</button>
+      </div>
+      <p class="hint" id="mcp-state-note">MCP-Server für KI-Programme. „Aktiv“ heißt: Es kam kürzlich eine MCP-Anfrage an.</p>
+      <div class="install-hint">
+        <img class="install-icon" src="/icons/app-icon-192.png" alt="AdbOrbit App-Icon" width="34" height="34">
+        <span><strong>App-Symbol für Android:</strong> In Chrome das Menü öffnen und „App installieren“ oder „Zum Startbildschirm hinzufügen“ wählen. Das Symbol erscheint dann auf dem Startbildschirm.</span>
+      </div>
+      <div id="mcp-info"></div>
+      <h3>Werkzeuge</h3>
+      <div id="mcp-tools" class="mcp-tools"></div>
+    </section>
+
+    <section class="panel page" id="section-export" data-page="export">
+      <div class="panel-head">
+        <h2>Ergebnisse exportieren</h2>
+        <span id="export-count" class="muted">Noch keine Ergebnisse</span>
+        <select id="export-format" aria-label="Export-Format">
+          <option value="text">Text</option>
+          <option value="json">JSON</option>
+          <option value="csv">CSV</option>
+        </select>
+        <button id="btn-export" type="button" class="primary">Exportieren</button>
+      </div>
+      <p class="hint">Speichert die Ergebnisse aller Aktionen seit dem Laden der Seite als Datei: Gerät, Status, Dauer und Ausgabe. Je Aktion zählt der letzte Lauf. Screenshot-Bilder sind nicht in der Datei.</p>
+      <div class="results" id="results-export"></div>
+    </section>
+  </main>
+
+  <aside id="console" class="console" aria-label="Konsole">
+    <div class="console-head">
+      <strong class="console-title">Konsole</strong>
+      <span id="console-summary" class="console-task">Bereit.</span>
+      <button id="btn-console-clear" type="button">Leeren</button>
+    </div>
+    <div id="console-ops" class="console-ops" aria-label="Aktionen mit Fortschritt"></div>
+  </aside>
+
+  <script src="/shell-commands.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>
