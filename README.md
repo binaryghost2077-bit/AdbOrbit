@@ -6,6 +6,8 @@ Local web interface and MCP server for ADB, Android devices and Android emulator
 
 **[Deutsch](#deutsch) · [English](#english)**
 
+![AdbOrbit Demo](docs/demo.gif)
+
 ---
 
 # Deutsch
@@ -444,10 +446,6 @@ Die Tests für ADB, Emulatoren und scrcpy nutzen Attrappen und ändern keine ech
 * Der Lasttest startet und stoppt einen Emulator. Der Benchmark rechnet nur und startet nichts.
 * Die App ist ein lokales Hilfswerkzeug ohne Gewährleistung. Nutze sie auf eigenes Risiko und sichere wichtige Gerätedaten vorher.
 
-## Lizenz
-
-Dieses Projekt steht unter der [MIT-Lizenz](LICENSE). Copyright (c) 2026 binaryghost2077-bit.
-
 ---
 
 # English
@@ -885,7 +883,3 @@ The tests for ADB, emulators and scrcpy use stand-ins and do not change real dev
 * The shell guide marks risky commands. The warning is a help, not a guarantee. MCP calls and free shell commands can still be harmful.
 * The load test starts and stops an emulator. The benchmark only calculates and starts nothing.
 * This app is a local helper without warranty. Use it at your own risk and back up important device data first.
-
-## License
-
-This project is licensed under the [MIT License](LICENSE). Copyright (c) 2026 binaryghost2077-bit.
