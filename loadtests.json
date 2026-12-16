@@ -1,0 +1,23 @@
+{
+  "loadTests": [
+    {
+      "id": "4745a375-f883-488b-8049-917cc8655a2a",
+      "finishedAt": "2026-12-16T12:56:51.980Z",
+      "name": "0115665621",
+      "serial": "emulator-5556",
+      "bootMs": 41740,
+      "measureMs": 6019,
+      "baselineCpuPercent": 56.1,
+      "loadCpuPercent": 68,
+      "cpuImpactPercent": 11.9,
+      "baselineFreeRamGB": 13.67,
+      "loadFreeRamGB": 9.45,
+      "ramUsedGB": 4.22,
+      "spec": {
+        "cores": 4,
+        "ramGB": 2,
+        "storageGB": 6
+      }
+    }
+  ]
+}
